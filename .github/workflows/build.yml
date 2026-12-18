@@ -1,0 +1,33 @@
+name: Build APK
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Unpack project
+        run: |
+          unzip -q GraphiteGreenLauncher.zip -d proj
+          test -f proj/GraphiteGreenLauncher/settings.gradle.kts
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Build debug APK
+        run: gradle -p proj/GraphiteGreenLauncher assembleDebug --no-daemon
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GraphiteGreen-APK
+          path: proj/GraphiteGreenLauncher/app/build/outputs/apk/debug/*.apk
